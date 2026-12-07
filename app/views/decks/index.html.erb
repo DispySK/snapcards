@@ -1,0 +1,65 @@
+<% if @decks.empty? %>
+  <section class="welcome">
+    <div>
+      <h1>Turn a page of notes into flashcards</h1>
+      <p class="lead">Take a photo of your notes. Snapcards writes the cards and a practice quiz, then tells you what to review each day.</p>
+      <%= link_to new_scan_path, class: "btn btn-primary" do %>
+        <%= icon :camera %> Scan your first page
+      <% end %>
+      <ul class="steps">
+        <li><%= icon :camera %> Photo or PDF of one page</li>
+        <li><%= icon :layers %> Cards you can flip and swipe</li>
+        <li><%= icon :target %> A quiz that brings back what you missed</li>
+      </ul>
+    </div>
+
+    <div class="fan" aria-hidden="true">
+      <div class="index-card">
+        <div class="side-label">Question</div>
+        <div class="card-q">Wanneer viel de Bastille?</div>
+      </div>
+      <div class="index-card">
+        <div class="side-label">Question</div>
+        <div class="card-q">What does a ribosome build?</div>
+      </div>
+      <div class="index-card">
+        <div class="side-label">Answer</div>
+        <div class="card-q">What does the mitochondrion do?</div>
+        <div class="card-a">It makes ATP, the cell's energy.</div>
+      </div>
+    </div>
+  </section>
+<% else %>
+  <% stats_by_deck = @decks.to_h { |deck| [deck, deck.stats] } %>
+  <% due_today = stats_by_deck.values.sum { |stats| stats[:due] } %>
+
+  <div class="page-head">
+    <div>
+      <h1>Your decks</h1>
+      <p class="muted">
+        <% if due_today.positive? %>
+          <%= pluralize(due_today, "card") %> to review today.
+        <% else %>
+          Nothing to review today. Nice work.
+        <% end %>
+      </p>
+    </div>
+  </div>
+
+  <div class="deck-grid">
+    <% stats_by_deck.each do |deck, stats| %>
+      <%= link_to deck, class: "deck-tile", style: deck_style(deck) do %>
+        <div class="tile-head">
+          <div class="item-title"><%= deck.title %></div>
+          <% if stats[:due].positive? %>
+            <span class="badge"><%= stats[:due] %> due</span>
+          <% end %>
+        </div>
+        <div class="tile-meta">
+          <div class="muted small"><%= pluralize(stats[:total], "card") %>, <%= stats[:known] %> known</div>
+          <%= render "decks/mastery", stats: stats, slim: true %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

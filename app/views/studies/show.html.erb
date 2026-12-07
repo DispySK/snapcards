@@ -1,0 +1,59 @@
+<% content_for :title, "Study - #{@deck.title}" %>
+<% content_for :page_class, "narrow" %>
+
+<%= link_to deck_path(@deck), class: "back-link" do %>
+  <%= icon :arrow_left %> <%= @deck.title %>
+<% end %>
+
+<% if @card.nil? %>
+  <section class="empty">
+    <% if @queue.reviewed.positive? %>
+      <h1>All done</h1>
+      <p class="muted lead">You reviewed <%= pluralize(@queue.reviewed, "card") %>.</p>
+    <% else %>
+      <h1>Nothing due right now</h1>
+      <p class="muted lead">Come back later, or practice everything anyway.</p>
+    <% end %>
+    <div class="row">
+      <%= link_to "Back to deck", deck_path(@deck), class: "btn btn-primary" %>
+      <% if @queue.reviewed.zero? %>
+        <%= button_to "Study all cards", deck_study_path(@deck), params: { all: 1 }, class: "btn btn-quiet" %>
+      <% end %>
+    </div>
+  </section>
+<% else %>
+  <div class="progress" aria-hidden="true"><span style="width: <%= @queue.percent %>%"></span></div>
+  <div class="study-meta muted small"><span><%= @queue.reviewed %> of <%= @queue.total %> reviewed</span></div>
+
+  <div data-controller="flashcard" data-flashcard-flipped-value="false"
+       data-action="keydown@document->flashcard#key">
+    <div class="scene" role="button" tabindex="0" aria-label="Flashcard. Press space to flip."
+         data-flashcard-target="scene"
+         data-action="pointerdown->flashcard#pointerDown pointermove->flashcard#pointerMove pointerup->flashcard#pointerUp pointercancel->flashcard#pointerCancel">
+      <div class="flip" data-flashcard-target="flip">
+        <div class="face front index-card">
+          <span class="side-label">Question</span>
+          <div class="prompt"><%= @card.front %></div>
+          <div class="hint">Tap to flip</div>
+        </div>
+        <div class="face back index-card">
+          <span class="side-label">Answer</span>
+          <div class="answer"><%= @card.back %></div>
+          <div class="hint">Swipe right if you knew it, left if not</div>
+        </div>
+      </div>
+    </div>
+
+    <%= form_with url: deck_study_path(@deck), method: :patch, data: { flashcard_target: "form" } do %>
+      <%= hidden_field_tag :card_id, @card.id %>
+      <div class="grades" hidden data-flashcard-target="grades">
+        <% %w[again hard good easy].each.with_index(1) do |grade, key| %>
+          <%= button_tag type: "submit", name: "grade", value: grade, class: "btn", data: { flashcard_target: "grade" } do %>
+            <%= grade.capitalize %> <kbd><%= key %></kbd>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <p class="keys-help muted small"><kbd>Space</kbd> flips the card. <kbd>1</kbd> to <kbd>4</kbd> grade it.</p>
+  </div>
+<% end %>

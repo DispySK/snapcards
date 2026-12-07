@@ -1,0 +1,7 @@
+<div class="card-row">
+  <div class="card-text">
+    <div class="item-title"><%= card.front %></div>
+    <div class="muted small clamp"><%= card.back %></div>
+  </div>
+  <%= link_to "Edit", edit_deck_card_path(deck, card), class: "btn btn-text small" %>
+</div>

@@ -1,0 +1,72 @@
+<% content_for :title, "Quiz - #{@deck.title}" %>
+<% content_for :page_class, "narrow" %>
+<% item = @attempt.current %>
+
+<%= link_to deck_path(@deck), class: "back-link" do %>
+  <%= icon :arrow_left %> <%= @deck.title %>
+<% end %>
+
+<% if item.nil? %>
+  <section class="empty">
+    <div class="score" aria-hidden="true"><%= @attempt.score %>/<%= @attempt.total %></div>
+    <h1><%= @attempt.score %> of <%= @attempt.total %> right first time</h1>
+    <p class="muted lead">Missed questions come back once, and show up as weak spots in your deck.</p>
+    <div class="row">
+      <%= button_to "New quiz", deck_quiz_attempts_path(@deck), class: "btn btn-primary" %>
+      <%= link_to "Back to deck", deck_path(@deck), class: "btn btn-quiet" %>
+    </div>
+  </section>
+<% else %>
+  <div class="progress" aria-hidden="true"><span style="width: <%= @attempt.percent %>%"></span></div>
+  <div class="study-meta small muted">
+    <span><%= quiz_kind_label(item) %></span>
+    <% if @attempt.streak >= 2 %>
+      <span class="streak"><%= @attempt.streak %> in a row</span>
+    <% end %>
+  </div>
+
+  <div class="qcard">
+    <h1><%= item["prompt"] %></h1>
+    <% if item["kind"] == "tf" %>
+      <div class="statement"><%= item["statement"] %></div>
+    <% end %>
+  </div>
+
+  <% answered = item["result"].present? %>
+
+  <% if item["kind"] == "write" %>
+    <%= form_with url: deck_quiz_attempt_path(@deck, @attempt), method: :patch do %>
+      <%= text_field_tag :typed, item["typed"], autocomplete: "off", autofocus: !answered, disabled: answered,
+                                                placeholder: "Type your answer", aria: { label: "Your answer" } %>
+      <% unless answered %>
+        <div class="row" style="margin-top: 12px"><%= submit_tag "Check", class: "btn btn-primary" %></div>
+      <% end %>
+    <% end %>
+  <% else %>
+    <div class="<%= "grades two" if item["kind"] == "tf" %>">
+      <% item["options"].each_with_index do |option, index| %>
+        <%= button_to deck_quiz_attempt_path(@deck, @attempt), method: :patch, params: { choice: index },
+                      class: quiz_option_class(item, index), disabled: answered do %>
+          <% if item["kind"] == "mc" %>
+            <span class="letter"><%= ("A".ord + index).chr %></span>
+          <% end %>
+          <span><%= option %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if answered %>
+    <% right = item["result"] == "right" %>
+    <div class="feedback <%= right ? "good" : "bad" %>" role="status">
+      <strong><%= right ? "Correct" : "Not quite" %></strong>
+      <% unless right %>
+        <div>Answer: <%= item["answer_text"] %></div>
+      <% end %>
+      <% if item["explanation"].present? %>
+        <div class="small"><%= item["explanation"] %></div>
+      <% end %>
+      <%= button_to "Continue", advance_deck_quiz_attempt_path(@deck, @attempt), method: :patch, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+<% end %>

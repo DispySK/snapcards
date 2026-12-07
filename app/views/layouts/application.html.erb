@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Snapcards" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <%= link_to root_path, class: "brand" do %>
+          <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+            <rect x="2.5" y="6" width="24" height="18" rx="3" transform="rotate(-9 14.5 15)" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.6"/>
+            <rect x="7.5" y="9.5" width="24" height="18" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+            <path d="M8.3 15h22.4" stroke="var(--margin)" stroke-width="1.6"/>
+            <path d="M12 21.5h11" stroke="var(--hi)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          Snapcards
+        <% end %>
+        <%= link_to new_scan_path, class: "btn btn-primary" do %>
+          <%= icon :camera %> Scan notes
+        <% end %>
+      </header>
+
+      <main class="page <%= yield :page_class %>">
+        <% flash.each do |type, message| %>
+          <% alert = type.to_s == "alert" %>
+          <div class="<%= alert ? "notice" : "ok" %>" role="<%= alert ? "alert" : "status" %>"><%= message %></div>
+        <% end %>
+
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

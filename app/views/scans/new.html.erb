@@ -1,0 +1,33 @@
+<% content_for :title, "Scan notes - Snapcards" %>
+<% content_for :page_class, "narrow" %>
+
+<h1>Scan your notes</h1>
+<p class="muted">One page at a time works best. Gemini reads it and writes the cards in a few seconds.</p>
+
+<%= form_with url: scans_path, multipart: true, class: "scan-form", data: { controller: "scan-upload" } do |f| %>
+  <div class="field">
+    <label class="dropzone">
+      <span class="drop-empty">
+        <span class="drop-icon"><%= icon :camera %></span>
+        <strong>Take a photo or choose a file</strong>
+        <span class="muted small">Image or PDF. Fill the frame with one page, in good light.</span>
+      </span>
+      <span class="drop-chosen" hidden data-scan-upload-target="chosen">
+        <img class="preview" hidden alt="Preview of your notes" data-scan-upload-target="preview">
+        <span class="drop-icon" data-scan-upload-target="fileIcon"><%= icon :file_check %></span>
+        <strong data-scan-upload-target="name"></strong>
+        <span class="muted small">Ready to scan. Tap here to choose a different file.</span>
+      </span>
+      <%= f.file_field :photo, accept: "image/*,application/pdf", capture: "environment", required: true,
+                               aria: { label: "Photo or PDF of your notes" },
+                               data: { scan_upload_target: "input", action: "change->scan-upload#pick" } %>
+    </label>
+  </div>
+
+  <div class="field">
+    <%= f.label :language, "Language of the cards" %>
+    <%= f.select :language, [["Same as my notes", "auto"], ["English", "en"], ["Nederlands", "nl"]] %>
+  </div>
+
+  <%= f.submit "Make flashcards", class: "btn btn-primary", data: { turbo_submits_with: "Reading your notes..." } %>
+<% end %>

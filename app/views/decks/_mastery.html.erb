@@ -1,0 +1,7 @@
+<% slim = local_assigns.fetch(:slim, false) %>
+<div class="mastery<%= " slim" if slim %>" role="img"
+     aria-label="<%= stats[:known] %> known, <%= stats[:learning] %> learning, <%= stats[:fresh] %> new">
+  <span class="m-known" style="flex-grow: <%= stats[:known] %>"></span>
+  <span class="m-learning" style="flex-grow: <%= stats[:learning] %>"></span>
+  <span class="m-new" style="flex-grow: <%= stats[:fresh] %>"></span>
+</div>

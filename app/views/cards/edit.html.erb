@@ -1,0 +1,21 @@
+<% content_for :page_class, "narrow" %>
+<%= turbo_frame_tag dom_id(@card) do %>
+  <div class="edit-card">
+    <%= form_with model: [@deck, @card] do |f| %>
+      <% if @card.errors.any? %>
+        <div class="notice" role="alert"><%= @card.errors.full_messages.to_sentence %></div>
+      <% end %>
+      <%= f.label :front, "Question" %>
+      <%= f.text_area :front, rows: 2 %>
+      <%= f.label :back, "Answer" %>
+      <%= f.text_area :back, rows: 2 %>
+      <div class="row">
+        <%= f.submit "Save", class: "btn btn-primary" %>
+        <%= link_to "Cancel", deck_path(@deck), class: "btn btn-quiet" %>
+      </div>
+    <% end %>
+
+    <%= button_to "Delete card", deck_card_path(@deck, @card), method: :delete, class: "btn btn-text btn-bad small",
+                  form: { data: { turbo_frame: "_top", turbo_confirm: "Delete this card?" } } %>
+  </div>
+<% end %>

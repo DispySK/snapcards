@@ -1,0 +1,84 @@
+<% content_for :title, "#{@deck.title} - Snapcards" %>
+
+<div class="deck-layout" style="<%= deck_style(@deck) %>">
+  <aside>
+    <%= link_to root_path, class: "back-link" do %>
+      <%= icon :arrow_left %> All decks
+    <% end %>
+
+    <section class="hero">
+      <%= form_with model: @deck, data: { controller: "autosubmit" } do |f| %>
+        <%= f.text_field :title, class: "hero-title", maxlength: 120, aria: { label: "Deck name" },
+                                 data: { action: "change->autosubmit#submit" } %>
+      <% end %>
+
+      <div class="chips">
+        <span class="chip"><b><%= @stats[:total] %></b> cards</span>
+        <span class="chip"><b><%= @stats[:due] %></b> due</span>
+        <% if @stats[:weak].positive? %>
+          <span class="chip"><b><%= @stats[:weak] %></b> weak</span>
+        <% end %>
+      </div>
+
+      <%= render "decks/mastery", stats: @stats %>
+      <div class="legend small">
+        <span><i class="dot m-known"></i><%= @stats[:known] %> known</span>
+        <span><i class="dot m-learning"></i><%= @stats[:learning] %> learning</span>
+        <span><i class="dot m-new"></i><%= @stats[:fresh] %> new</span>
+      </div>
+
+      <div class="row hero-actions">
+        <% if @stats[:due].positive? %>
+          <%= button_to deck_study_path(@deck), class: "btn btn-primary" do %>
+            <%= icon :layers %> Study <%= @stats[:due] %> due
+          <% end %>
+        <% elsif @stats[:total].positive? %>
+          <%= button_to deck_study_path(@deck), params: { all: 1 }, class: "btn btn-quiet" do %>
+            <%= icon :layers %> Study all cards
+          <% end %>
+        <% end %>
+        <% if @stats[:total].positive? %>
+          <%= button_to deck_quiz_attempts_path(@deck), class: "btn btn-quiet" do %>
+            <%= icon :target %> Take quiz
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  </aside>
+
+  <div>
+    <% if @weak_cards.any? %>
+      <section>
+        <h2>Weak spots</h2>
+        <div class="sheet">
+          <% @weak_cards.each do |card| %>
+            <div class="item split">
+              <span class="item-title"><%= card.front %></span>
+              <span class="badge badge-bad">Missed <%= card.lapses %>x</span>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section>
+      <h2>Cards (<%= @stats[:total] %>)</h2>
+      <div class="sheet">
+        <% @deck.cards.each do |card| %>
+          <%= turbo_frame_tag dom_id(card) do %>
+            <%= render "cards/card", card: card, deck: @deck %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="row list-actions">
+        <%= button_to deck_cards_path(@deck), class: "btn btn-quiet" do %>
+          <%= icon :plus %> Add card
+        <% end %>
+        <span class="grow"></span>
+        <%= button_to "Delete deck", deck_path(@deck), method: :delete, class: "btn btn-text btn-bad",
+                      form: { data: { turbo_confirm: "Delete this deck and all its cards?" } } %>
+      </div>
+    </section>
+  </div>
+</div>
