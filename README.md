@@ -1,14 +1,14 @@
 # Snapcards
 
-Take a photo of your notes (or upload a PDF) and get a deck of flashcards and a quiz.
-Then study the cards with spaced repetition, the same idea Anki uses.
+Take a photo or PDF of your notes and get a deck of flashcards and a quiz.
+Then study the cards with spaced repetition
 
 Built with **Ruby on Rails 8**, **Hotwire** (Turbo + Stimulus), **SQLite** and the **Google Gemini API**.
 
 ## What it does
 
 1. **Scan:** upload a photo (JPG, PNG, WebP, HEIC) or a PDF of your notes.
-2. **Generate:** Gemini reads the page and returns flashcards and quiz questions as structured JSON.
+2. **Generate:** Gemini reads the page and returns flashcards and quiz questions.
 3. **Study:** flip the cards and grade yourself (Again / Hard / Good / Easy). The SM-2 algorithm decides when you see each card again.
 4. **Quiz:** answer multiple-choice and typed questions about the same material.
 
@@ -18,13 +18,13 @@ Built with **Ruby on Rails 8**, **Hotwire** (Turbo + Stimulus), **SQLite** and t
 Browser ──► config/routes.rb ──► controller ──► model / service ──► view (ERB)
 ```
 
-| Folder | What lives there |
-| --- | --- |
-| `app/models` | `Deck` has many `Card`s and `QuizQuestion`s, plus `QuizAttempt`, `ScanLog` and `StudyQueue` |
-| `app/controllers` | `decks`, `scans`, `cards`, `studies`, `quiz_attempts` |
-| `app/services` | Plain Ruby classes: `GeminiClient` (API call), `ScanPrompt` (the prompt), `Sm2` (spaced repetition), `QuizBuilder`, `AnswerMatcher`, `ScanQuota` (daily limits) |
-| `app/javascript/controllers` | Small Stimulus controllers (upload preview, card flip, auto-submit) |
-| `test/` | Model, service and controller tests (Minitest) |
+| Folder                       | What lives there                                                                                                                                                |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/models`                 | `Deck` has many `Card`s and `QuizQuestion`s, plus `QuizAttempt`, `ScanLog` and `StudyQueue`                                                                     |
+| `app/controllers`            | `decks`, `scans`, `cards`, `studies`, `quiz_attempts`                                                                                                           |
+| `app/services`               | Plain Ruby classes: `GeminiClient` (API call), `ScanPrompt` (the prompt), `Sm2` (spaced repetition), `QuizBuilder`, `AnswerMatcher`, `ScanQuota` (daily limits) |
+| `app/javascript/controllers` | Small Stimulus controllers (upload preview, card flip, auto-submit)                                                                                             |
+| `test/`                      | Model, service and controller tests (Minitest)                                                                                                                  |
 
 Some design choices:
 
