@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: snapcards
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: HTTP_PORT
+        value: "10000"
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: DEMO_DECK
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false

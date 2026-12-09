@@ -13,6 +13,11 @@ Rails.application.configure do
 
   config.active_storage.service = :local
 
+  config.assume_ssl = true
+
+  config.force_ssl = true
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+
   config.log_tags = [ :request_id ]
   config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
 

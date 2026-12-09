@@ -39,6 +39,17 @@ class FlowTest < ActionDispatch::IntegrationTest
     assert_select "h1", /Turn a page of notes into/
   end
 
+test "with DEMO_DECK on, a new visitor gets the demo deck once" do
+  ENV["DEMO_DECK"] = "1"
+  get root_path
+  assert_select "body", /Demo: How the web works/
+
+  get root_path
+  assert_equal 1, Deck.where(title: "Demo: How the web works").count
+ensure
+  ENV.delete("DEMO_DECK")
+end
+
   test "scanning creates a deck and shows it" do
     scan
     deck = Deck.last
