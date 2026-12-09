@@ -2,6 +2,13 @@ class ScansController < ApplicationController
   ALLOWED_TYPES = %w[image/jpeg image/png image/webp image/heic image/heif application/pdf].freeze
   LANGUAGES = %w[auto en nl].freeze
 
+  SCAN_LIMIT_STORE = ActiveSupport::Cache::MemoryStore.new
+
+  # This will count scans per ip address instead of cookies, for security reasons.
+  rate_limit to: 5, within: 1.hour, only: :create, store: SCAN_LIMIT_STORE,
+    by: -> { request.headers["CF-Connecting-IP"].presence || request.remote_ip },
+    with: -> { redirect_to new_scan_path, alert: "Too many scans from your network. Try again in an hour." }
+
   def new
   end
 

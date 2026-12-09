@@ -23,6 +23,8 @@ class FlowTest < ActionDispatch::IntegrationTest
                  "answer_index" => 0, "explanation" => "Reverb is an effect." } ]
   }.freeze
 
+  setup { ScansController::SCAN_LIMIT_STORE.clear }
+
   def png
     Rack::Test::UploadedFile.new(StringIO.new("not really a png"), "image/png", original_filename: "notes.png")
   end
@@ -117,6 +119,35 @@ end
     assert_equal 1, Deck.count
   ensure
     settings.daily_scans_per_owner = original
+  end
+
+  test "one IP can't scan more than 5 times an hour, even with new cookies" do
+    5.times do
+      reset!
+      scan
+      assert_redirected_to deck_path(Deck.last)
+    end
+
+    reset!
+    scan
+    assert_redirected_to new_scan_path
+    assert_match "Too many scans", flash[:alert]
+    assert_equal 5, ScanLog.count
+  end
+
+  test "behind Cloudflare, each visitor IP gets its own scan limit" do
+    5.times do
+      reset!
+      GeminiClient.stub(:from_config, FakeGemini.new(SCAN_DATA)) do
+        post scans_path, params: { photo: png, language: "en" }, headers: { "CF-Connecting-IP" => "1.1.1.1" }
+      end
+    end
+
+    reset!
+    GeminiClient.stub(:from_config, FakeGemini.new(SCAN_DATA)) do
+      post scans_path, params: { photo: png, language: "en" }, headers: { "CF-Connecting-IP" => "2.2.2.2" }
+    end
+    assert_redirected_to deck_path(Deck.last)
   end
 
   test "studying a card schedules it and moves on" do
