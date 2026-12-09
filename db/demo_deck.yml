@@ -1,0 +1,43 @@
+title: "Demo: How the web works"
+cards:
+  - front: What is an HTTP request?
+    back: A message the browser sends to a server asking for something, like a page or some data.
+  - front: What does a GET request do?
+    back: It asks the server to read something without changing it.
+  - front: What does a POST request do?
+    back: It sends data to the server to create or change something, like submitting a form.
+  - front: What does status code 200 mean?
+    back: OK, the request worked.
+  - front: What does status code 404 mean?
+    back: Not found, the server has nothing at that address.
+  - front: What does status code 500 mean?
+    back: Internal server error, something broke on the server.
+  - front: What is a cookie?
+    back: A small piece of data the server asks the browser to store and send back on every request.
+  - front: What is DNS?
+    back: The system that turns a name like github.com into the IP address of a server.
+  - front: Why use HTTPS instead of HTTP?
+    back: HTTPS encrypts the traffic, so nobody in between can read or change it.
+  - front: What is an API?
+    back: A set of addresses a program can call to get or send data, usually as JSON.
+quiz:
+  - question: Which HTTP method should you use to submit a sign-up form?
+    options: [GET, POST, HEAD, OPTIONS]
+    answer_index: 1
+    explanation: POST sends data that creates something on the server.
+  - question: A page you asked for does not exist. Which status code do you get?
+    options: ["200", "301", "404", "500"]
+    answer_index: 2
+    explanation: 404 means the server found nothing at that address.
+  - question: What turns a domain name into an IP address?
+    options: [HTTPS, DNS, a cookie, JSON]
+    answer_index: 1
+    explanation: DNS looks up the IP address that belongs to a name.
+  - question: What does the browser send back to the server on every request?
+    options: [Its cookies, Its history, Its passwords, Nothing]
+    answer_index: 0
+    explanation: Cookies for that site go along with each request, which is how the server remembers you.
+  - question: What does HTTPS add on top of HTTP?
+    options: [Faster pages, Encryption, Bigger files, Cookies]
+    answer_index: 1
+    explanation: HTTPS encrypts the connection between browser and server.
